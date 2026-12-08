@@ -15,6 +15,8 @@ With the [skills](https://skills.sh) CLI, which works with Claude Code, Cursor a
 npx skills add orhnch/engineering-agent-skills
 ```
 
+It asks which skills to install and for which agents; for Claude Code, select Claude Code in the agent list.
+
 Or copy a skill folder by hand into your agent's skills folder, for Claude Code `~/.claude/skills/` (all projects) or `.claude/skills/` in a project:
 
 ```bash
