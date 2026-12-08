@@ -28,7 +28,9 @@ Then ask your agent as usual, for example "check these reactions against the loa
 
 ## Also on agensi.io
 
-- [AutoCAD Python Automation](https://www.agensi.io/skills/autocad-python-automation-batch-dwg-and-pdf-export)
+- [Structural Results Check](https://www.agensi.io/skills/structural-results-check-hand-verify-fea-output) (free)
+- [AutoCAD Python Automation](https://www.agensi.io/skills/autocad-python-automation-batch-dwg-and-pdf-export) (free)
+- [SAP2000 Python API](https://www.agensi.io/skills/sap2000-python-api-build-analyze-and-export-results) (paid): drive SAP2000 from Python with every API return code checked, unstable analyses refused and results exported to CSV. Not in this repository.
 
 ## Notes
 
