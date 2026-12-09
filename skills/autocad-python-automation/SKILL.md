@@ -71,7 +71,7 @@ python scripts/dxf_to_pdf.py plan.dxf --model --page A3     # model space fitted
 
 How it decides the sheet and the scale:
 
-- **Paperspace layouts** use the layout's own page setup (paper size, orientation, margins) and are drawn at 1:1, so a 1:50 viewport stays 1:50 on paper. The content is centered on the sheet; a title block frame that fills the sheet therefore lands where it was drawn.
+- **Paperspace layouts** use the layout's own page setup (paper size, orientation, margins) and are drawn at 1:1, so a 1:50 viewport stays 1:50 on paper. Everything lands where it sits on the layout's sheet, as in AutoCAD's own plot. Sheets longer than PDF's usual 200 in (5.08 m) page limit also work (tested with 594 x 10000 mm); browsers open them, but Acrobat may not.
 - **Layouts without a page setup** (common in DXF files written by scripts) fall back to `--page` and are fitted to it; the script says so in its output, because the scale is then no longer 1:1.
 - **Model space** has no usable page setup. Give `--page` and either `--scale` (output mm per drawing unit, for example 0.02 for 1:50 with mm units, 0.01 for 1:100) or nothing to fit the drawing to the sheet.
 - Output is black on white with true lineweights (`--color` keeps the drawing's colors).

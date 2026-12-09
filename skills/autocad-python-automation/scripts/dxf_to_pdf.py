@@ -68,9 +68,20 @@ def render(doc, lay, page_mm=None, scale=None, monochrome=True) -> tuple[bytes, 
     info = {"layout": lay.name}
     is_model = lay.name.lower() == "model"
     page = None
+    render_box = None
     if not is_model and page_mm is None:
         page = layout.Page.from_dxf_layout(lay)
         if page.width > 1 and page.height > 1:
+            # Place the sheet, not the content: without a render box ezdxf centers the content's extents on the
+            # page, so a layout with little on it, or one object outside the frame, lands in the wrong place.
+            # Paperspace (0,0) is the lower-left corner of the printable area, so the paper edge sits at minus
+            # the margin and the plot offset (checked against AutoCAD 2021's own DWG To PDF output).
+            from ezdxf.math import BoundingBox2d
+            d = lay.dxf_layout.dxf
+            x0 = -page.margins.left - d.plot_origin_x_offset  # page margins already follow the plot rotation
+            y0 = -page.margins.bottom - d.plot_origin_y_offset
+            render_box = BoundingBox2d([(x0, y0), (x0 + page.width, y0 + page.height)])
+            page = layout.Page(page.width, page.height, layout.Units.mm, margins=layout.Margins.all(0))
             settings = layout.Settings(fit_page=False, scale=1.0)
             info["scale"] = "1:1 (layout page setup)"
         else:
@@ -87,7 +98,7 @@ def render(doc, lay, page_mm=None, scale=None, monochrome=True) -> tuple[bytes, 
         else:
             settings = layout.Settings(fit_page=True)
             info["scale"] = "fitted to sheet"
-    data = backend.get_pdf_bytes(page, settings=settings)
+    data = backend.get_pdf_bytes(page, settings=settings, render_box=render_box)
     return data, info
 
 
