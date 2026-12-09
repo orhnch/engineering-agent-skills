@@ -7,6 +7,24 @@ Agent skills (SKILL.md) for structural engineering and CAD work, for Claude Code
 | [structural-results-check](skills/structural-results-check) | Checks structural analysis results with independent hand calculations: equilibrium of reactions from any CSV export, continuous beams, section properties, and the likely cause when numbers disagree. | Python 3.8+ |
 | [autocad-python-automation](skills/autocad-python-automation) | Drives AutoCAD from Python without random "call was rejected" crashes: batch DXF to DWG and version conversion through COM, and DXF to PDF at true scale without AutoCAD. Developed and run on AutoCAD 2021. | Windows + AutoCAD for DWG; Python for PDF |
 
+## How the structural checks work
+
+The skill never reads the model. The check values come from the drawings and the loads you state, so they are independent of whatever went into the model.
+
+- **Equilibrium.** You give the total applied load per load case, worked out by hand (area x pressure, length x line load, volume x unit weight). `check.py equilibrium` sums the reactions in the model's CSV export for each case and compares the two, within 1% by default. A missing, doubled or misdirected load, or a unit error in the model, shows up here.
+- **One member by hand.** The governing member is idealized as a beam (spans, supports, loads, E, I) and solved with `check.py beam`, a small stiffness-method solver. A frame member is checked with pinned and with fixed ends, and the model value should fall between the two. `check.py compare` then reports the ratio of model to check value, within 5% by default.
+- **Units.** Every input carries a unit (`mm`, `cm4`, `GPa`, `kN/m`), and a unit of the wrong kind is refused. Bare numbers mean kN and m.
+- **When numbers disagree.** The ratio is matched against known causes: a power of ten (unit error), 9.81 (mass entered as weight), 2 (load counted twice, or half the structure), 4, 5 or 1.5 (a different support assumption), 8/3 (point load vs distributed load), 1.35, 1.5, 1.6 (a load factor applied or missing), 1.05 (E of 200 vs 210 GPa). This is a hint where to look, not a diagnosis.
+
+What this means in practice:
+
+- If you mistype an input, the check disagrees with the model and you look at it again. A typo gives a false alarm, not a false pass.
+- The same mistake in both places, for example a wrong load on the drawings, is not caught.
+- Assumptions: linear elastic, small deflections, prismatic members, vertical loads, ideal supports (pin, roller, fixed, free). No second-order, dynamic or nonlinear effects, and no design code checks.
+- The result is reported as "consistent with an independent check", never as "correct".
+
+The formulas and the full list of causes are in [hand-checks.md](skills/structural-results-check/references/hand-checks.md) and [error-fingerprints.md](skills/structural-results-check/references/error-fingerprints.md).
+
 ## How the beam calculator was checked
 
 A two-span beam (6 m + 8 m, pin and two rollers, IPE300 with I = 7999 cm4, E = 210 GPa) under 15 kN/m on both spans and 40 kN at 3 m, solved in SAP2000 v22 and with `check.py beam`:
