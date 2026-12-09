@@ -1,11 +1,28 @@
 # Engineering agent skills
 
-Agent skills (SKILL.md) for structural engineering and CAD work, for Claude Code and any other agent that reads the SKILL.md format. Each skill was tested against the real software it talks about.
+Agent skills (SKILL.md) for structural engineering and CAD work, for Claude Code and any other agent that reads the SKILL.md format.
 
 | Skill | What it does | Needs |
 | --- | --- | --- |
-| [structural-results-check](skills/structural-results-check) | Checks structural analysis results with independent hand calculations: equilibrium of reactions from any CSV export, continuous beams, section properties, and the likely cause when numbers disagree. The beam calculator matches SAP2000 v22 to four significant figures. | Python 3.8+ |
-| [autocad-python-automation](skills/autocad-python-automation) | Drives AutoCAD from Python without random "call was rejected" crashes: batch DXF to DWG and version conversion through COM, and DXF to PDF at true scale without AutoCAD. Tested on AutoCAD 2021. | Windows + AutoCAD for DWG; Python for PDF |
+| [structural-results-check](skills/structural-results-check) | Checks structural analysis results with independent hand calculations: equilibrium of reactions from any CSV export, continuous beams, section properties, and the likely cause when numbers disagree. | Python 3.8+ |
+| [autocad-python-automation](skills/autocad-python-automation) | Drives AutoCAD from Python without random "call was rejected" crashes: batch DXF to DWG and version conversion through COM, and DXF to PDF at true scale without AutoCAD. Developed and run on AutoCAD 2021. | Windows + AutoCAD for DWG; Python for PDF |
+
+## How the beam calculator was checked
+
+A two-span beam (6 m + 8 m, pin and two rollers, IPE300 with I = 7999 cm4, E = 210 GPa) under 15 kN/m on both spans and 40 kN at 3 m, solved in SAP2000 v22 and with `check.py beam`:
+
+| | SAP2000 v22 | check.py |
+| --- | --- | --- |
+| Reaction at 0 m (kN) | 45.654 | 45.654 |
+| Reaction at 6 m (kN) | 158.856 | 158.856 |
+| Reaction at 14 m (kN) | 45.490 | 45.490 |
+| Max deflection, span 2 (mm) | 21.358 | 21.359 |
+
+Both include shear deformation (G = 80.77 GPa, shear area 21.3 cm2). With shear deformation switched off, both give 20.519 mm. To reproduce:
+
+```bash
+python skills/structural-results-check/scripts/check.py beam --spans 6,8 --supports pin,roller,roller --udl 15kN/m --point 40kN@3m --E 210GPa --I 7999cm4 --G 80.77GPa --Av 21.3cm2
+```
 
 ## Install
 
