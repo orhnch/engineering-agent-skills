@@ -71,6 +71,7 @@ Then ask your agent as usual, for example "check these reactions against the loa
 
 - The scripts run locally, make no network calls and collect no telemetry.
 - Results of structural checks support an engineer's review; they do not replace it.
+- Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 - Issues and suggestions are welcome in this repository.
 
 ## License
